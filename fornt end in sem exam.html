@@ -1,0 +1,88 @@
+import React, { useState } from "react";
+
+// Predefined event array
+const events = [
+  { date: "2025-10-21", title: "Exam Day", description: "Java DBMS exam at 10 AM" },
+  { date: "2025-10-23", title: "Project Deadline", description: "AI assignment due" },
+  { date: "2025-10-25", title: "Game Night", description: "Online chess with friends" }
+];
+
+function getDaysInMonth(year, month) {
+  return new Date(year, month + 1, 0).getDate();
+}
+
+export default function InteractiveCalendar() {
+  const today = new Date();
+  const year = today.getFullYear();
+  const month = today.getMonth();
+  const [selectedDate, setSelectedDate] = useState(null);
+
+  const daysInMonth = getDaysInMonth(year, month);
+  const firstDayOfWeek = new Date(year, month, 1).getDay();
+
+  // Build calendar grid
+  const calendarRows = [];
+  let cells = [];
+  let curDate = 1 - firstDayOfWeek;
+
+  for (let row = 0; row < 6; row++) {
+    cells = [];
+    for (let col = 0; col < 7; col++, curDate++) {
+      if (curDate < 1 || curDate > daysInMonth) {
+        cells.push(<td key={col}></td>);
+      } else {
+        const dateStr = `${year}-${String(month + 1).padStart(2, "0")}-${String(curDate).padStart(2, "0")}`;
+        const isSelected = selectedDate === dateStr;
+        cells.push(
+          <td
+            key={col}
+            style={{
+              padding: "8px",
+              cursor: "pointer",
+              background: isSelected ? "#6fa3ef" : undefined,
+              color: isSelected ? "#fff" : "#222",
+              borderRadius: isSelected ? "50%" : undefined
+            }}
+            onClick={() => setSelectedDate(dateStr)}
+          >
+            {curDate}
+          </td>
+        );
+      }
+    }
+    calendarRows.push(<tr key={row}>{cells}</tr>);
+  }
+
+  const todayEvents = events.filter(ev => ev.date === selectedDate);
+
+  return (
+    <div>
+      <h2>{today.toLocaleString("default", { month: "long" })} {year}</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Sun</th><th>Mon</th><th>Tue</th>
+            <th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th>
+          </tr>
+        </thead>
+        <tbody>{calendarRows}</tbody>
+      </table>
+      {selectedDate && (
+        <div style={{ marginTop: 24 }}>
+          <h3>Events on {selectedDate}</h3>
+          {todayEvents.length > 0 ? (
+            <ul>
+              {todayEvents.map((ev, i) => (
+                <li key={i}>
+                  <strong>{ev.title}:</strong> {ev.description}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p>No events for this date.</p>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
